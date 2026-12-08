@@ -99,6 +99,13 @@
     </dependency>
 
     <dependency>
+      <groupId>io.rest-assured</groupId>
+      <artifactId>json-path-gpath</artifactId>
+      <version>7.0.0</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
       <groupId>io.avaje</groupId>
       <artifactId>avaje-http-client</artifactId>
       <version>${project.version}</version>
