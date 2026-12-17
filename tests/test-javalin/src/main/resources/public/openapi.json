@@ -981,6 +981,27 @@
 				}
 			}
 		},
+		"/nullmarked/nonnull" : {
+			"get" : {
+				"tags" : [
+					
+				],
+				"summary" : "",
+				"description" : "",
+				"responses" : {
+					"200" : {
+						"description" : "",
+						"content" : {
+							"application/json" : {
+								"schema" : {
+									"$ref" : "#/components/schemas/NonNullDTO"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/nullmarked/record" : {
 			"get" : {
 				"tags" : [
@@ -1171,6 +1192,20 @@
 					},
 					"whenAction" : {
 						"format" : "date-time",
+						"type" : "string"
+					}
+				},
+				"type" : "object"
+			},
+			"NonNullDTO" : {
+				"required" : [
+					"nonNull"
+				],
+				"properties" : {
+					"nonNull" : {
+						"type" : "string"
+					},
+					"unmarked" : {
 						"type" : "string"
 					}
 				},

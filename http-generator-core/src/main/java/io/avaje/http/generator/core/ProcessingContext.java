@@ -54,6 +54,7 @@ public final class ProcessingContext {
     private final boolean instrumentAllMethods;
     private final boolean disableDirectWrites;
     private final boolean disableJsonB;
+    private final boolean nullMarked;
     private final Set<String> clientFQN = new HashSet<>();
 
     Ctx(ProcessingEnvironment env, PlatformAdapter adapter, boolean generateOpenAPI) {
@@ -73,6 +74,7 @@ public final class ProcessingContext {
       this.instrumentAllMethods = Boolean.parseBoolean(options.get("instrumentRequests"));
       this.disableDirectWrites = Boolean.parseBoolean(options.get("disableDirectWrites"));
       this.disableJsonB = Boolean.parseBoolean(options.get("disableJsonB"));
+      this.nullMarked = Boolean.parseBoolean(options.get("nullMarked"));
       if (singletonOverride != null) {
         useComponent = !Boolean.parseBoolean(singletonOverride);
       } else {
@@ -114,6 +116,10 @@ public final class ProcessingContext {
 
   public static boolean useJavax() {
     return CTX.get().useJavax;
+  }
+
+  public static boolean nullMarkedByDefault() {
+    return CTX.get().nullMarked;
   }
 
   public static boolean useComponent() {

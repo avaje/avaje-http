@@ -33,7 +33,8 @@ import io.avaje.prism.GenerateAPContext;
   "useSingleton",
   "instrumentRequests",
   "disableDirectWrites",
-  "disableJsonB"
+  "disableJsonB",
+  "nullMarked"
 })
 public abstract class BaseProcessor extends AbstractProcessor {
 

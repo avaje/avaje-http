@@ -23,6 +23,11 @@ public class NullMarkedController {
     return new NullMarkedClassDTO();
   }
 
+  @Get("/nonnull")
+  public NonNullDTO findNonNull() {
+    return new NonNullDTO();
+  }
+
   @Post("/class")
   public void post(NullMarkedClassDTO dto) {
   }

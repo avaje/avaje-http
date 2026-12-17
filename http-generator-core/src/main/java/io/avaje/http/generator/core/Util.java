@@ -291,7 +291,10 @@ public final class Util {
   }
 
   public static boolean nullMarked(Element e) {
-    if (e == null || NullUnmarkedPrism.isPresent(e)) {
+    if (e == null) {
+      return ProcessingContext.nullMarkedByDefault();
+    }
+    if (NullUnmarkedPrism.isPresent(e)) {
       return false;
     }
     if (NullMarkedPrism.isPresent(e)) {
