@@ -4,7 +4,7 @@
   <parent>
     <groupId>io.avaje</groupId>
     <artifactId>tests</artifactId>
-    <version>3.13-RC3</version>
+    <version>3.13</version>
   </parent>
 
   <artifactId>test-client-generation</artifactId>
@@ -26,7 +26,7 @@
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
-      <version>1.6.7</version>
+      <version>1.6.8</version>
     </dependency>
 
     <dependency>

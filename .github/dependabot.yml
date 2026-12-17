@@ -6,7 +6,7 @@ updates:
       interval: weekly
     open-pull-requests-limit: 10
     ignore:
-      - dependency-name: "io.helidon.webserver:helidon-webserver"
+      - dependency-name: "io.helidon*"
         update-types:
           - "version-update:semver-major"
     groups:
