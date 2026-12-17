@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Stream;
 
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
@@ -52,6 +51,8 @@ class SchemaDocBuilder {
 
   private static final String APP_FORM = "application/x-www-form-urlencoded";
   private static final String APP_JSON = "application/json";
+  private static final Set<String> NON_NULL_ANNOTATIONS =
+      Set.of("NotNull", "NotEmpty", "NotBlank", "NonNull", "Nonnull");
 
   private final Elements elements;
   private final Types types;
@@ -419,17 +420,13 @@ class SchemaDocBuilder {
   private boolean isNotNullable(Element element) {
     final var annotationMirrors = annotationMirrors(element);
     if (Util.nullMarked(element)) {
-      if (annotationMirrors.stream().anyMatch(this::isNullableAnnotation)) {
-        return false;
-      }
-      return true;
+      return annotationMirrors.stream().noneMatch(this::isNullableAnnotation);
     }
+    return annotationMirrors.stream().anyMatch(this::isNonNullAnnotation);
+  }
 
-    return annotationMirrors.stream()
-      .anyMatch(m -> m.toString().contains("@") &&
-        Stream.of("NotNull", "NotEmpty", "NotBlank")
-          .anyMatch(annotation -> m.toString().contains(annotation))
-      );
+  private boolean isNonNullAnnotation(AnnotationMirror mirror) {
+    return NON_NULL_ANNOTATIONS.contains(mirror.getAnnotationType().asElement().getSimpleName().toString());
   }
 
   private boolean isNullable(Element element) {
