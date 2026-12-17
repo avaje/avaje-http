@@ -258,7 +258,9 @@ class ControllerMethodWriter {
       boolean includeNoContent = !typeMirror.getKind().isPrimitive();
       String indent = includeNoContent ? "      " : "    ";
       if (includeNoContent) {
-        writer.append("    if (result != null) {").eol();
+        writer.append("    if (result == null) {").eol();
+        writer.append("      ctx.writeEmpty(204);").eol();
+        writer.append("    } else {").eol();
       }
       switch (responseMode) {
         case Templating -> {
