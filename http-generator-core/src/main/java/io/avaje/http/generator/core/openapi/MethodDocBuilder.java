@@ -1,6 +1,9 @@
 package io.avaje.http.generator.core.openapi;
 
 import java.util.Optional;
+import java.util.stream.Stream;
+
+import javax.lang.model.element.AnnotationMirror;
 
 import io.avaje.http.generator.core.ConsumesPrism;
 import io.avaje.http.generator.core.CoreWebMethod;
@@ -9,9 +12,11 @@ import io.avaje.http.generator.core.MethodParam;
 import io.avaje.http.generator.core.MethodReader;
 import io.avaje.http.generator.core.SecurityRequirementPrism;
 import io.avaje.http.generator.core.javadoc.Javadoc;
+import io.avaje.http.openapi.OpenApiSchemaNormalizer;
 import io.avaje.prism.GeneratePrism;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -19,6 +24,8 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 /** Build the OpenAPI documentation for a method. */
 @GeneratePrism(Deprecated.class)
 public class MethodDocBuilder {
+
+  private static final String NO_CONTENT = "204";
 
   private final Javadoc javadoc;
   private final MethodReader methodReader;
@@ -89,12 +96,14 @@ public class MethodDocBuilder {
     final var hasProducesStatus = methodReader.hasProducesStatus();
     final var contentMediaType = (produces == null) ? "application/json" : produces;
 
+    final var nullableReturn = isNullableReturn();
     if (methodReader.isVoid()) {
       if (isEmpty(response.getDescription())) {
         response.setDescription("No content");
       }
     } else {
-    	response.setContent(ctx.createContent(methodReader.returnType(), contentMediaType));
+      final var content = ctx.createContent(methodReader.returnType(), contentMediaType);
+      response.setContent(nullableReturn ? nonNullContent(content) : content);
     }
     var override2xx = false;
     for (final var responseAnnotation : methodReader.apiResponses()) {
@@ -106,8 +115,10 @@ public class MethodDocBuilder {
         newResponse.setDescription(responseAnnotation.description());
       }
 
+      final var responseCode = responseAnnotation.responseCode().toString();
+      final var documentsNullResult = NO_CONTENT.equals(responseCode) && !methodReader.isVoid();
       // if user wants to define their own 2xx status code
-      if (responseAnnotation.responseCode().toString().startsWith("2")) {
+      if (responseCode.startsWith("2") && !documentsNullResult) {
         newResponse.setContent(response.getContent());
         override2xx = !hasProducesStatus;
       }
@@ -117,9 +128,35 @@ public class MethodDocBuilder {
         newResponse.setContent(ctx.createContent(returnType, contentMediaType));
       }
 
-      responses.addApiResponse(responseAnnotation.responseCode().toString(), newResponse);
+      responses.addApiResponse(responseCode, newResponse);
     }
     if (!override2xx) responses.addApiResponse(String.valueOf(methodReader.statusCode()), response);
+    if (nullableReturn && !responses.containsKey(NO_CONTENT)) {
+      responses.addApiResponse(NO_CONTENT, new ApiResponse().description("No content"));
+    }
+  }
+
+  private boolean isNullableReturn() {
+    final var returnType = methodReader.returnType();
+    if (methodReader.isVoid() || returnType.getKind().isPrimitive()) {
+      return false;
+    }
+    return Stream.of(
+            returnType.getAnnotationMirrors().stream(),
+            methodReader.element().getAnnotationMirrors().stream(),
+            methodReader.annotatedElement().getAnnotationMirrors().stream(),
+            methodReader.annotatedElement().getReturnType().getAnnotationMirrors().stream())
+        .flatMap(s -> s)
+        .anyMatch(MethodDocBuilder::isNullableAnnotation);
+  }
+
+  private static boolean isNullableAnnotation(AnnotationMirror mirror) {
+    return "Nullable".contentEquals(mirror.getAnnotationType().asElement().getSimpleName());
+  }
+
+  private static Content nonNullContent(Content content) {
+    content.values().forEach(mediaType -> mediaType.setSchema(OpenApiSchemaNormalizer.notNullable(mediaType.getSchema())));
+    return content;
   }
 
   DocContext getContext() {
