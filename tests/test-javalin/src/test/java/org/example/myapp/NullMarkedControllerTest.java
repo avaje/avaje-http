@@ -72,6 +72,31 @@ public class NullMarkedControllerTest {
     }
   }
 
+  @Test
+  public void testNullableReturn() throws IOException {
+    ObjectMapper mapper = new ObjectMapper();
+    try (InputStream openapiFile = NullMarkedClassDTO.class.getResourceAsStream("/public/openapi.json")) {
+      JsonNode paths = mapper.readTree(openapiFile).path("paths");
+
+      JsonNode responses = paths.path("/nullmarked/nullable").path("get").path("responses");
+      assertNonNullDTOContent(responses.get("200"));
+      assertEquals("No content", responses.get("204").get("description").asText());
+      assertTrue(responses.get("204").path("content").isMissingNode());
+
+      JsonNode responses204 = paths.path("/nullmarked/nullable204").path("get").path("responses");
+      assertNonNullDTOContent(responses204.get("200"));
+      assertEquals("if no data is found", responses204.get("204").get("description").asText());
+      assertTrue(responses204.get("204").path("content").isMissingNode());
+    }
+  }
+
+  private static void assertNonNullDTOContent(JsonNode response) {
+    assertNotNull(response);
+    JsonNode schema = response.path("content").path("application/json").path("schema");
+    assertEquals("#/components/schemas/NonNullDTO", schema.path("$ref").asText());
+    assertTrue(schema.path("anyOf").isMissingNode());
+  }
+
   private static void assertType(JsonNode schema, String... expectedTypes) {
     JsonNode type = schema.get("type");
     if (expectedTypes.length == 1) {

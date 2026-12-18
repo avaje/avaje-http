@@ -1002,6 +1002,54 @@
 				}
 			}
 		},
+		"/nullmarked/nullable" : {
+			"get" : {
+				"tags" : [
+					
+				],
+				"summary" : "",
+				"description" : "",
+				"responses" : {
+					"200" : {
+						"description" : "",
+						"content" : {
+							"application/json" : {
+								"schema" : {
+									"$ref" : "#/components/schemas/NonNullDTO"
+								}
+							}
+						}
+					},
+					"204" : {
+						"description" : "No content"
+					}
+				}
+			}
+		},
+		"/nullmarked/nullable204" : {
+			"get" : {
+				"tags" : [
+					
+				],
+				"summary" : "",
+				"description" : "",
+				"responses" : {
+					"204" : {
+						"description" : "if no data is found"
+					},
+					"200" : {
+						"description" : "",
+						"content" : {
+							"application/json" : {
+								"schema" : {
+									"$ref" : "#/components/schemas/NonNullDTO"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/nullmarked/record" : {
 			"get" : {
 				"tags" : [
