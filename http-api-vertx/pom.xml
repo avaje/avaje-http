@@ -13,7 +13,7 @@
   <name>avaje-http-api-vertx</name>
 
   <properties>
-    <vertx.version>5.2.4</vertx.version>
+    <vertx.version>5.2.5</vertx.version>
   </properties>
 
   <dependencies>
