@@ -94,14 +94,14 @@
     <dependency>
       <groupId>io.rest-assured</groupId>
       <artifactId>rest-assured</artifactId>
-      <version>7.0.0</version>
+      <version>7.0.1</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>io.rest-assured</groupId>
       <artifactId>json-path-gpath</artifactId>
-      <version>7.0.0</version>
+      <version>7.0.1</version>
       <scope>test</scope>
     </dependency>
 
